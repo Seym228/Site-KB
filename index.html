@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e11d2e">
+<title>КБ Коктейли — бар для вечеринки</title>
+<meta name="description" content="Выберите коктейли, укажите число гостей — посчитаем ингредиенты и чек в «Красном & Белом».">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e11d2e'/%3E%3Cpath d='M18 18h28L33 34v12h7v4H24v-4h5V34L18 18z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="brand" href="#" aria-label="КБ Коктейли — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16L12 14v5"/><path d="M8 21h8"/><path d="M8 8h8"/>
+        </svg>
+      </span>
+      <span class="brand__text"><b>КБ</b> Коктейли</span>
+    </a>
+    <div class="topbar__actions">
+      <button class="ghost-btn" id="infoBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        О ценах
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero__text">
+      <p class="eyebrow"><span class="dot"></span>Домашний бар · цены «Красное &amp; Белое»</p>
+      <h1>Коктейли на вечеринку<br><span>по чекам «КБ»</span></h1>
+      <p class="lead">Выберите напитки и число гостей — покажем, что купить, сколько это стоит и на сколько человек хватит.</p>
+      <div class="hero__stats">
+        <div class="stat"><b>20</b><span>коктейлей</span></div>
+        <div class="stat"><b>от 65 ₽</b><span>за порцию</span></div>
+        <div class="stat"><b>≈ 2 мин</b><span>на план</span></div>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Как мы считаем">
+      <div class="hero-card__glow" aria-hidden="true"></div>
+      <p class="hero-card__label">Считаем как бармен</p>
+      <ul class="hero-card__list">
+        <li><span class="tick">✓</span> Цены — как в чеке «КБ», а не «на глаз»</li>
+        <li><span class="tick">✓</span> Округляем до целых бутылок</li>
+        <li><span class="tick">✓</span> Вычитаем то, что уже есть дома</li>
+      </ul>
+      <div class="hero-card__demo"><b>1 бут. рома</b> → 10 мохито</div>
+    </aside>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar__row">
+      <label class="search" for="searchInput">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Найти коктейль или ингредиент" autocomplete="off">
+      </label>
+      <div class="select-wrap">
+        <select id="sortSelect" aria-label="Сортировка">
+          <option value="popular">По популярности</option>
+          <option value="cheap">Сначала дешёвые</option>
+          <option value="pricey">Сначала дорогие</option>
+          <option value="strong">Сначала крепкие</option>
+          <option value="light">Сначала лёгкие</option>
+          <option value="name">По названию</option>
+        </select>
+        <svg class="ico select-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <button class="btn btn--ghost random-btn" id="randomBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/></svg>
+        Удиви меня
+      </button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Фильтры">
+      <button class="chip is-active" data-filter="all" type="button">Все</button>
+      <button class="chip" data-filter="strong" type="button">Крепкие</button>
+      <button class="chip" data-filter="medium" type="button">Средние</button>
+      <button class="chip" data-filter="light" type="button">Лёгкие</button>
+      <button class="chip" data-filter="sweet" type="button">Сладкие</button>
+      <button class="chip" data-filter="sour" type="button">Кислые</button>
+      <button class="chip" data-filter="bitter" type="button">Горькие</button>
+      <button class="chip" data-filter="fresh" type="button">Освежающие</button>
+    </div>
+  </div>
+
+  <div class="people-strip">
+    <div class="people-strip__text">
+      <b>Гостей</b>
+      <span>по 1 порции каждого коктейля</span>
+    </div>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
+      <b data-people-value>4</b>
+      <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="content">
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="empty" id="empty" hidden>
+        <div class="empty__emoji" aria-hidden="true">🍸</div>
+        <h2>Ничего не нашлось</h2>
+        <p>Попробуйте другой запрос или сбросьте фильтр.</p>
+        <button class="btn btn--red" id="resetBtn" type="button">Сбросить фильтры</button>
+      </div>
+    </section>
+
+    <aside class="plan" id="plan" aria-label="План вечеринки">
+      <button class="plan__close" id="planClose" type="button" aria-label="Закрыть план">×</button>
+
+      <div class="plan__head">
+        <div class="plan__title">
+          <h2>План вечеринки</h2>
+          <span class="count-pill" id="planCount">0</span>
+        </div>
+        <div class="guests">
+          <div class="guests__label">
+            <span>Гостей</span>
+            <small>по 1 порции каждого коктейля</small>
+          </div>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
+            <b id="peopleValue">4</b>
+            <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+          </div>
+        </div>
+        <div class="presets" id="presets">
+          <button type="button" data-preset="2">2</button>
+          <button type="button" data-preset="4">4</button>
+          <button type="button" data-preset="6">6</button>
+          <button type="button" data-preset="8">8</button>
+          <button type="button" data-preset="10">10</button>
+          <button type="button" data-preset="20">20</button>
+        </div>
+      </div>
+
+      <div class="totals" id="totals"></div>
+
+      <div class="picked" id="picked"></div>
+
+      <div class="shop" id="shop"></div>
+
+      <div class="plan__actions" id="planActions" hidden>
+        <button class="btn btn--red btn--wide" id="copyBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+          Скопировать список
+        </button>
+        <div class="plan__actions-row">
+          <button class="btn btn--outline" id="printBtn" type="button">Печать</button>
+          <button class="btn btn--text" id="clearBtn" type="button">Очистить</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer wrap">
+  <div class="footer__left">
+    <span class="age">18+</span>
+    <p>Цены — ориентировочные по указанным позициям в сети «Красное &amp; Белое» на декабрь 2026. Не оферта и не реклама алкоголя: проверяйте актуальные цены в приложении сети.</p>
+  </div>
+  <p class="footer__right">Пейте ответственно. Не продаём алкоголь — только считаем.</p>
+</footer>
+
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar__info">
+    <span id="mbCount">План пуст</span>
+    <b id="mbTotal">0 ₽</b>
+  </div>
+  <button class="btn btn--red" id="openPlan" type="button">Открыть план</button>
+</div>
+
+<div class="plan-overlay" id="planOverlay" hidden></div>
+
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="infoModal" aria-hidden="true">
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card modal__card--narrow" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <button class="modal__close" type="button" data-close aria-label="Закрыть">×</button>
+    <div class="info">
+      <p class="eyebrow"><span class="dot"></span>Методика</p>
+      <h2 id="infoTitle">Как мы считаем</h2>
+      <ul>
+        <li><b>Продукты.</b> У каждого ингредиента указана конкретная позиция из ассортимента «КБ»: бренд, объём и крепость. Если возьмёте другую бутылку, сумма изменится.</li>
+        <li><b>Цены.</b> Берём средние цены сети «Красное &amp; Белое» на декабрь 2026. В разных городах и с акциями они отличаются — считайте это ориентиром.</li>
+        <li><b>Порция.</b> Стоимость порции — это цена использованной части бутылки: например, 50 мл рома Bacardi из бутылки 0,5 л за 899 ₽.</li>
+        <li><b>Чек.</b> В плане округляем до целых упаковок: если нужно 1,2 л колы, в чек попадёт 2 бутылки по 1 л. Остатки останутся на следующий раз.</li>
+        <li><b>«Хватит на N человек».</b> Считаем, на сколько порций хватит по одной бутылке каждого алкоголя из рецепта. Ограничивает самый «дефицитный» ингредиент.</li>
+        <li><b>«Есть дома».</b> Отметьте ингредиенты галочкой — они останутся в списке, но вычтутся из суммы.</li>
+      </ul>
+      <p class="info__note">Лёд, соль и перец считаем домашними и в чек не включаем. Приложение не продаёт алкоголь.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
