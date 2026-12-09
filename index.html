@@ -91,13 +91,26 @@
 
   <div class="people-strip">
     <div class="people-strip__text">
-      <b>Гостей</b>
-      <span>по 1 порции каждого коктейля</span>
+      <b>Гостей и порции</b>
+      <span data-people-summary>4 гостя · по 1 порции каждого</span>
     </div>
-    <div class="stepper">
-      <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
-      <b data-people-value>4</b>
-      <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+    <div class="people-strip__controls">
+      <div class="mini-field">
+        <span>Гостей</span>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
+          <b data-people-value>4</b>
+          <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+        </div>
+      </div>
+      <div class="mini-field">
+        <span>Порций / гость</span>
+        <div class="stepper">
+          <button type="button" data-servings-step="-1" aria-label="Меньше порций на гостя">−</button>
+          <b data-servings-value>1</b>
+          <button type="button" data-servings-step="1" aria-label="Больше порций на гостя">+</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -123,12 +136,23 @@
         <div class="guests">
           <div class="guests__label">
             <span>Гостей</span>
-            <small>по 1 порции каждого коктейля</small>
+            <small>за столом</small>
           </div>
           <div class="stepper">
             <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
             <b id="peopleValue">4</b>
             <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+          </div>
+        </div>
+        <div class="guests">
+          <div class="guests__label">
+            <span>Порций на гостя</span>
+            <small>каждого коктейля</small>
+          </div>
+          <div class="stepper">
+            <button type="button" data-servings-step="-1" aria-label="Меньше порций на гостя">−</button>
+            <b data-servings-value>1</b>
+            <button type="button" data-servings-step="1" aria-label="Больше порций на гостя">+</button>
           </div>
         </div>
         <div class="presets" id="presets">
@@ -198,6 +222,7 @@
         <li><b>Продукты.</b> У каждого ингредиента указана конкретная позиция из ассортимента «КБ»: бренд, объём и крепость. Если возьмёте другую бутылку, сумма изменится.</li>
         <li><b>Цены.</b> Берём средние цены сети «Красное &amp; Белое» на декабрь 2026. В разных городах и с акциями они отличаются — считайте это ориентиром.</li>
         <li><b>Порция.</b> Стоимость порции — это цена использованной части бутылки: например, 50 мл рома Bacardi из бутылки 0,5 л за 899 ₽.</li>
+        <li><b>Порций на гостя.</b> По умолчанию каждому гостю — по одной порции каждого коктейля. Укажите 2–3 порции на гостя, если планируете наливать больше, — ингредиенты и чек пересчитаются.</li>
         <li><b>Чек.</b> В плане округляем до целых упаковок: если нужно 1,2 л колы, в чек попадёт 2 бутылки по 1 л. Остатки останутся на следующий раз.</li>
         <li><b>«Хватит на N человек».</b> Считаем, на сколько порций хватит по одной бутылке каждого алкоголя из рецепта. Ограничивает самый «дефицитный» ингредиент.</li>
         <li><b>«Есть дома».</b> Отметьте ингредиенты галочкой — они останутся в списке, но вычтутся из суммы.</li>

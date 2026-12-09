@@ -4,11 +4,13 @@
 
   const STORAGE_KEY = 'kb-cocktails-v1';
   const MAX_PEOPLE = 50;
+  const MAX_SERVINGS = 10;
   const FILTER_IDS = ['all', 'strong', 'medium', 'light', 'sweet', 'sour', 'bitter', 'fresh'];
   const SORT_IDS = ['popular', 'cheap', 'pricey', 'strong', 'light', 'name'];
 
   const state = {
     people: 4,
+    servings: 1,
     selected: [],
     have: [],
     query: '',
@@ -164,6 +166,7 @@
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (Number.isFinite(saved.people)) state.people = clamp(Math.round(saved.people), 1, MAX_PEOPLE);
+      if (Number.isFinite(saved.servings)) state.servings = clamp(Math.round(saved.servings), 1, MAX_SERVINGS);
       if (Array.isArray(saved.selected)) {
         state.selected = [...new Set(saved.selected.filter(id => byId(id)))];
       }
@@ -178,6 +181,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         people: state.people,
+        servings: state.servings,
         selected: state.selected,
         have: state.have,
         query: state.query,
@@ -227,17 +231,19 @@
   /* ── План ────────────────────────────────────────────────── */
   function buildPlan() {
     const people = state.people;
+    const servings = state.servings;
+    const portions = people * servings;
     const totalsMap = new Map();
     let volumeMl = 0;
 
     state.selected.forEach(id => {
       const c = byId(id);
       if (!c) return;
-      volumeMl += cocktailVolume(c) * people;
+      volumeMl += cocktailVolume(c) * portions;
       c.recipe.forEach(([iid, amt]) => {
         const ing = CATALOG[iid];
         if (ing.home) return;
-        totalsMap.set(iid, (totalsMap.get(iid) || 0) + amt * people);
+        totalsMap.set(iid, (totalsMap.get(iid) || 0) + amt * portions);
       });
     });
 
@@ -267,8 +273,10 @@
       buyTotal,
       haveTotal,
       volumeMl,
-      drinks: state.selected.length * people,
-      people
+      drinks: state.selected.length * portions,
+      people,
+      servings,
+      portions
     };
   }
 
@@ -284,7 +292,7 @@
     return `<article class="card${selected ? ' is-selected' : ''}">
       <button class="card__open" type="button" data-open="${c.id}"
         aria-label="${c.name}: открыть рецепт"
-        title="${cap ? `Хватит на ${cap.n} чел., если взять по бутылке каждого алкоголя` : 'Открыть рецепт'}"></button>
+        title="${cap ? `Хватит на ${cap.n} порций, если взять по бутылке каждого алкоголя` : 'Открыть рецепт'}"></button>
       <div class="card__head">
         <span class="card__emoji" aria-hidden="true">${c.emoji}</span>
         <span class="badge badge--${strength.key}">${strength.label} · ${Math.round(abv)}%</span>
@@ -296,7 +304,7 @@
       <div class="card__foot">
         <div>
           <div class="card__price">${rub(cocktailCost(c))}<span> / порция</span></div>
-          <div class="card__serve">🍾 Хватит на ${cap ? cap.n : 0} чел.</div>
+          <div class="card__serve">🍾 Хватит на ${cap ? cap.n : 0} ${plural(cap ? cap.n : 0, 'порцию', 'порции', 'порций')}</div>
         </div>
         <button class="add-btn${selected ? ' is-on' : ''}" type="button" data-add="${c.id}"
           aria-pressed="${selected}">${selected ? 'В плане ✓' : 'В план'}</button>
@@ -321,6 +329,10 @@
 
     peopleValue.textContent = state.people;
     document.querySelectorAll('[data-people-value]').forEach(el => { el.textContent = state.people; });
+    document.querySelectorAll('[data-servings-value]').forEach(el => { el.textContent = state.servings; });
+    document.querySelectorAll('[data-people-summary]').forEach(el => {
+      el.textContent = `${state.people} ${plural(state.people, 'гость', 'гостя', 'гостей')} · по ${state.servings} ${plural(state.servings, 'порции', 'порции', 'порций')} каждого`;
+    });
     planCount.textContent = state.selected.length;
     presets.querySelectorAll('button').forEach(btn => {
       btn.classList.toggle('is-active', Number(btn.dataset.preset) === state.people);
@@ -350,12 +362,12 @@
       <div class="totals__row"><span>≈ на человека</span><b>${rub(perPerson)}</b></div>
       <div class="totals__row"><span>Порций · объём</span><b>${data.drinks} · ${fmtVolume(data.volumeMl)}</b></div>
       ${data.haveTotal ? `<div class="totals__row"><span>Уже есть дома</span><b class="minus">−${rub(data.haveTotal)}</b></div>` : ''}
-      <p class="totals__hint">По 1 порции каждого коктейля на гостя. В чеке — целые бутылки, остатки останутся.</p>`;
+      <p class="totals__hint">${data.people} ${plural(data.people, 'гость', 'гостя', 'гостей')} × ${data.servings} ${plural(data.servings, 'порция', 'порции', 'порций')} каждого коктейля. В чеке — целые бутылки, остатки останутся.</p>`;
 
     picked.innerHTML = state.selected.map(id => {
       const c = byId(id);
       return `<div class="pick-chip">
-        <span>${c.emoji} ${c.name}</span><i>×${state.people}</i>
+        <span>${c.emoji} ${c.name}</span><i>×${data.portions}</i>
         <button type="button" data-remove="${c.id}" aria-label="Убрать ${c.name}">✕</button>
       </div>`;
     }).join('');
@@ -389,23 +401,26 @@
       mbTotal.textContent = '0 ₽';
       return;
     }
-    mbCount.textContent = `${state.selected.length} ${plural(state.selected.length, 'коктейль', 'коктейля', 'коктейлей')} · ${state.people} ${plural(state.people, 'гость', 'гостя', 'гостей')}`;
+    mbCount.textContent = `${state.selected.length} ${plural(state.selected.length, 'коктейль', 'коктейля', 'коктейлей')} · ${data.people} ${plural(data.people, 'гость', 'гостя', 'гостей')} · ${data.drinks} ${plural(data.drinks, 'порция', 'порции', 'порций')}`;
     mbTotal.textContent = rub(data.buyTotal);
   }
 
   /* ── Детали коктейля ─────────────────────────────────────── */
   function detailHTML(c) {
     const people = state.people;
+    const servings = state.servings;
+    const portions = people * servings;
     const abv = cocktailAbv(c);
     const strength = strengthOf(abv);
     const cap = capacity(c);
+    const capPeople = cap ? Math.floor(cap.n / servings) : 0;
     const selected = state.selected.includes(c.id);
 
     let exact = 0;
     let store = 0;
     const recipeRows = c.recipe.map(([id, amt]) => {
       const ing = CATALOG[id];
-      const need = amt * people;
+      const need = amt * portions;
       const cost = ingredientCost(id, need);
       exact += cost;
       if (!ing.home) store += packsNeeded(need, ing) * ing.price;
@@ -417,9 +432,9 @@
       </li>`;
     }).join('');
 
-    const volume = cocktailVolume(c) * people;
+    const volume = cocktailVolume(c) * portions;
     const servingVolume = Math.round(cocktailVolume(c) / 10) * 10;
-    const perServing = exact / people;
+    const perServing = exact / portions;
 
     return `<div class="detail">
       <div class="detail__head">
@@ -439,11 +454,27 @@
         <div class="detail__cols">
           <div>
             <div class="detail__section-title">
-              <h3>Ингредиенты на ${people} ${plural(people, 'порцию', 'порции', 'порций')}</h3>
-              <div class="stepper stepper--sm">
-                <button type="button" data-step="-1" aria-label="Меньше порций">−</button>
-                <b>${people}</b>
-                <button type="button" data-step="1" aria-label="Больше порций">+</button>
+              <div>
+                <h3>Ингредиенты на ${portions} ${plural(portions, 'порцию', 'порции', 'порций')}</h3>
+                <span class="detail__sub">${people} ${plural(people, 'гость', 'гостя', 'гостей')} × ${servings} ${plural(servings, 'порция', 'порции', 'порций')}</span>
+              </div>
+            </div>
+            <div class="detail__controls">
+              <div class="ctrl">
+                <span>Гостей</span>
+                <div class="stepper stepper--sm">
+                  <button type="button" data-step="-1" aria-label="Меньше гостей">−</button>
+                  <b>${people}</b>
+                  <button type="button" data-step="1" aria-label="Больше гостей">+</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <span>Порций на гостя</span>
+                <div class="stepper stepper--sm">
+                  <button type="button" data-servings-step="-1" aria-label="Меньше порций на гостя">−</button>
+                  <b>${servings}</b>
+                  <button type="button" data-servings-step="1" aria-label="Больше порций на гостя">+</button>
+                </div>
               </div>
             </div>
             <ul class="recipe">${recipeRows}</ul>
@@ -451,15 +482,15 @@
 
           <div class="calc-card">
             <div class="calc-card__total">
-              <span>По ингредиентам: ${people} ${plural(people, 'порция', 'порции', 'порций')}</span>
+              <span>По ингредиентам: ${portions} ${plural(portions, 'порция', 'порции', 'порций')}</span>
               <b>${rub(exact)}</b>
             </div>
             <div class="calc-card__row"><span>Чек с целыми бутылками</span><b>${rub(store)}</b></div>
             <div class="calc-card__row"><span>Одна порция</span><b>${rub(perServing)} · ${fmtVolume(servingVolume)}</b></div>
             <div class="calc-card__row"><span>Объём всех порций</span><b>${fmtVolume(volume)}</b></div>
-            <p class="calc-card__hint">1 порция = 1 гость. Чек считаем за целые бутылки — остатки останутся.</p>
+            <p class="calc-card__hint">${people} ${plural(people, 'гость', 'гостя', 'гостей')} × ${servings} ${plural(servings, 'порция', 'порции', 'порций')}. Чек считаем за целые бутылки — остатки останутся.</p>
             ${cap ? `<div class="calc-card__serve">
-              <span class="cap">🍾 Хватит на ${cap.n} ${plural(cap.n, 'человека', 'человека', 'человек')}</span><br>
+              <span class="cap">🍾 Хватит на ${cap.n} ${plural(cap.n, 'порцию', 'порции', 'порций')}${servings > 1 ? ` · ≈ ${capPeople} ${plural(capPeople, 'гость', 'гостя', 'гостей')}` : ''}</span><br>
               ${cap.count > 1
                 ? `Если взять по бутылке каждого алкоголя. Ограничивает: ${cap.limiting}.`
                 : `Из одной бутылки. Ограничивает: ${cap.limiting}.`}
@@ -589,6 +620,12 @@
     renderAll();
   }
 
+  function setServings(value) {
+    state.servings = clamp(Math.round(value), 1, MAX_SERVINGS);
+    saveState();
+    renderAll();
+  }
+
   function toggleHave(id, checked) {
     const index = state.have.indexOf(id);
     if (checked && index < 0) state.have.push(id);
@@ -616,7 +653,7 @@
     const data = buildPlan();
     const lines = [];
     lines.push('Список покупок · КБ Коктейли');
-    lines.push(`Гостей: ${state.people} · коктейлей: ${state.selected.length} · порций: ${data.drinks}`);
+    lines.push(`Гостей: ${state.people} · порций на гостя: ${state.servings} · коктейлей: ${state.selected.length} · всего порций: ${data.drinks}`);
     lines.push('');
     let cat = '';
     data.rows.forEach(row => {
@@ -698,6 +735,12 @@
     const stepBtn = event.target.closest('[data-step]');
     if (stepBtn) {
       setPeople(state.people + Number(stepBtn.dataset.step));
+      return;
+    }
+
+    const servingsBtn = event.target.closest('[data-servings-step]');
+    if (servingsBtn) {
+      setServings(state.servings + Number(servingsBtn.dataset.servingsStep));
       return;
     }
 
